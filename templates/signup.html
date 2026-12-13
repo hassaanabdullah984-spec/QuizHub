@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | QuizHub</title>
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body>
+
+    <div class="auth-container">
+
+        <div class="auth-card">
+
+            <a href="{% url 'home' %}" class="logo">
+                Quiz<span>Hub</span>
+            </a>
+
+            <h1>Create Account</h1>
+
+            <p class="subtitle">
+                Join QuizHub and start learning today.
+            </p>
+
+            <form id="signupForm">
+
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter your full name"
+                        required
+                    >
+                    <small id="nameError"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="student_id">Student ID</label>
+                    <input
+                        type="text"
+                        id="student_id"
+                        name="student_id"
+                        placeholder="Enter your Student ID"
+                        required
+                    >
+                    <small id="studentIdError"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email address"
+                        required
+                    >
+                    <small id="emailError"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Create a password"
+                        required
+                    >
+                    <small id="passwordError"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        placeholder="Confirm your password"
+                        required
+                    >
+                    <small id="confirmPasswordError"></small>
+                </div>
+
+                <p id="formMessage"></p>
+
+                <button type="submit" id="signupBtn">
+                    Create Account
+                </button>
+
+            </form>
+
+            <p class="auth-link">
+                Already have an account?
+                <a href="{% url 'login' %}">Login</a>
+            </p>
+
+            <a href="{% url 'home' %}" class="back-link">
+                Back to Homepage
+            </a>
+
+        </div>
+
+    </div>
+    <script src="{% static 'js/auth.js' %}"></script>
+
+</body>
+</html>

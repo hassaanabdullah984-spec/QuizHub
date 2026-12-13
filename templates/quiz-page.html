@@ -1,0 +1,329 @@
+
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Take Quiz | QuizHub</title>
+
+    <link rel="stylesheet" href="{% static 'css/quiz.css' %}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <header class="navbar">
+        <div class="nav-container">
+
+            <a href="{% url 'home' %}" class="logo">
+                <span class="logo-icon">Q</span>
+                <span>Quiz<span class="logo-highlight">Hub</span></span>
+            </a>
+
+            <nav class="nav-links">
+                <a href="{% url 'home' %}">Home</a>
+                <a href="{% url 'home' %}#subjects" class="active">Subjects</a>
+                <a href="{% url 'home' %}#about">About</a>
+
+                {% if request.session.student_id %}
+                    <a href="{% url 'student_profile' %}">My Profile</a>
+                    <a href="{% url 'student_logout' %}">Logout</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Login</a>
+                {% endif %}
+            </nav>
+
+            <a href="{% url 'home' %}" class="nav-button">Exit Quiz</a>
+
+        </div>
+    </header>
+
+
+    <main class="quiz-page">
+
+        <!-- BREADCRUMB -->
+        <div class="quiz-breadcrumb">
+            <a href="{% url 'home' %}">Home</a>
+            <span>›</span>
+            <span>Take Quiz</span>
+        </div>
+
+
+        <!-- QUIZ HEADER -->
+        <section class="quiz-heading">
+
+            <span class="section-tag">TEST YOUR KNOWLEDGE</span>
+
+            <h1 id="quizTitle">
+                {{ category|default:"Quiz" }}
+            </h1>
+
+            <p>
+                Read each question carefully and choose the correct answer.
+            </p>
+
+        </section>
+
+
+        <!-- MONGODB QUESTION DATA -->
+        {{ questions|json_script:"quiz-data" }}
+
+
+        <!-- QUIZ INFORMATION -->
+        <section class="quiz-info">
+
+            <div class="quiz-info-item">
+                <span class="info-icon">📚</span>
+                <div>
+                    <small>Subject</small>
+                    <strong id="subjectName">{{ category }}</strong>
+                </div>
+            </div>
+
+            <div class="quiz-info-item">
+                <span class="info-icon">❓</span>
+                <div>
+                    <small>Question</small>
+                    <strong id="questionCounter">1 / {{ questions|length }}</strong>
+                </div>
+            </div>
+
+            <div class="quiz-info-item">
+                <span class="info-icon">⏱️</span>
+                <div>
+                    <small>Time Remaining</small>
+                    <strong id="timer">05:00</strong>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- PROGRESS BAR -->
+        <section class="quiz-progress-section">
+
+            <div class="quiz-progress-text">
+                <span>Your Progress</span>
+                <strong id="progressText">0% Completed</strong>
+            </div>
+
+            <div class="quiz-progress-track">
+                <div class="quiz-progress-fill" id="progressBar"></div>
+            </div>
+
+        </section>
+
+
+        <!-- QUESTION CARD -->
+        <section class="question-card" id="questionCard">
+
+            <div class="question-card-header">
+
+                <span class="question-label">QUESTION</span>
+
+                <span class="points-label">1 Point</span>
+
+            </div>
+
+            <h2 id="questionText">Loading question...</h2>
+
+            <div class="options-container" id="optionsContainer"></div>
+
+            <div class="answer-feedback" id="feedback" hidden></div>
+
+            <div class="quiz-buttons">
+
+                <button
+                    type="button"
+                    class="submit-answer-btn"
+                    id="submitBtn">
+                    Submit Answer →
+                </button>
+
+                <button
+                    type="button"
+                    class="next-question-btn"
+                    id="nextBtn"
+                    hidden>
+                    Next Question →
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- NO QUESTIONS MESSAGE -->
+        <section class="result-card" id="noQuestions" hidden>
+
+            <div class="result-icon">📚</div>
+
+            <h2>No Questions Available</h2>
+
+            <p>
+                Questions for this subject have not been added yet.
+                Please try another subject.
+            </p>
+
+            <a href="{% url 'home' %}#subjects" class="primary-button">
+                Back to Subjects →
+            </a>
+
+        </section>
+
+
+        <!-- QUIZ RESULT -->
+        <section class="result-card" id="quizResult" hidden>
+
+            <div class="result-icon">🏆</div>
+
+            <span class="section-tag">QUIZ COMPLETED</span>
+
+            <h2>Great Job!</h2>
+
+            <p>You have successfully completed your quiz.</p>
+
+            <div class="result-score">
+
+                <div>
+                    <small>Your Score</small>
+                    <h3 id="finalScore">0 / 5</h3>
+                </div>
+
+                <div>
+                    <small>Percentage</small>
+                    <h3 id="finalPercentage">0%</h3>
+                </div>
+
+            </div>
+
+            <p id="resultMessage">
+                Keep practicing to improve your knowledge!
+            </p>
+
+            <button
+                type="button"
+                class="submit-answer-btn"
+                id="certificateBtn">
+                View Certificate →
+            </button>
+
+            <a href="{% url 'home' %}#subjects" class="secondary-button">
+                Try Another Subject
+            </a>
+
+        </section>
+
+
+        <!-- CERTIFICATE -->
+        <section class="certificate-section" id="certificateSection" hidden>
+
+            <div class="certificate" id="certificate">
+
+                <div class="certificate-inner">
+
+                    <div class="certificate-logo">Q</div>
+
+                    <span class="certificate-small">QUIZHUB PRESENTS</span>
+
+                    <h2>Certificate</h2>
+
+                    <h3>OF ACHIEVEMENT</h3>
+
+                    <p class="certificate-description">
+                        This certificate is proudly presented to
+                    </p>
+
+                    <!-- STUDENT NAME ONLY -->
+                    <h2 id="certificateName">QuizHub Student</h2>
+
+                    <p class="certificate-description">
+                        For successfully completing the quiz in
+                    </p>
+
+                    <!-- SUBJECT -->
+                    <h3 id="certificateSubject">Computer Science</h3>
+
+                    <!-- SCORE AND PERCENTAGE -->
+                    <div class="certificate-score">
+
+                        <span>
+                            Score:
+                            <strong id="certificateScore">0 / 5</strong>
+                        </span>
+
+                        <span>
+                            Result:
+                            <strong id="certificatePercentage">0%</strong>
+                        </span>
+
+                    </div>
+
+                    <!-- CERTIFICATE ID -->
+                    <p>
+                        Certificate ID:
+                        <strong id="certificateId">---</strong>
+                    </p>
+
+                    <!-- DATE -->
+                    <p class="certificate-date" id="certificateDate"></p>
+
+                    <div class="certificate-footer">
+                        <span>QUIZHUB</span>
+                        <span>LEARN • PRACTICE • ACHIEVE</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- CERTIFICATE ACTIONS -->
+            <div class="certificate-actions">
+
+                <button
+                    type="button"
+                    class="submit-answer-btn"
+                    id="printCertificateBtn">
+                    Print / Save as PDF
+                </button>
+
+                <a href="{% url 'home' %}" class="secondary-button">
+                    Back to Home
+                </a>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <a href="{% url 'home' %}" class="logo footer-logo">
+            <span class="logo-icon">Q</span>
+            <span>Quiz<span class="logo-highlight">Hub</span></span>
+        </a>
+
+        <p>Learn. Practice. Achieve.</p>
+
+        <span>© 2026 QuizHub. All rights reserved.</span>
+
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="{% static 'js/quiz.js' %}"></script>
+
+</body>
+</html>

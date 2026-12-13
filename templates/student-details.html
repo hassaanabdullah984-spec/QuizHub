@@ -1,0 +1,65 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration | QuizHub</title>
+    <link rel="stylesheet" href="{% static 'css/student-details.css' %}">
+</head>
+<body>
+
+    <div class="registration-container">
+
+        <div class="registration-card">
+
+            <div class="logo">Quiz<span>Hub</span></div>
+
+            <h1>Student Registration</h1>
+
+            <p class="subtitle">
+                Enter your details to start your learning journey.
+            </p>
+
+            <form id="studentForm" novalidate>
+
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" placeholder="Enter your full name">
+                    <small class="error" id="nameError"></small>
+                    <small class="success" id="nameSuccess"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="student_id">Student ID / Roll Number</label>
+                    <input type="text" id="student_id" placeholder="Enter your student ID">
+                    <small class="error" id="studentIdError"></small>
+                    <small class="success" id="studentIdSuccess"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email address">
+                    <small class="error" id="emailError"></small>
+                    <small class="success" id="emailSuccess"></small>
+                </div>
+
+                <button type="submit" id="registerBtn">
+                    Register & Continue
+                </button>
+
+                <p id="formMessage"></p>
+
+            </form>
+
+            <a href="/" class="back-link">← Back to Home</a>
+
+        </div>
+
+    </div>
+
+    <script src="{% static 'js/student-details.js' %}"></script>
+
+</body>
+</html>

@@ -1,0 +1,358 @@
+
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="QuizHub - Test your computer science knowledge with interactive quizzes.">
+
+    <title>QuizHub | Learn. Practice. Achieve.</title>
+
+    <link rel="stylesheet" href="{% static 'css/quiz.css' %}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+        <div class="nav-container">
+
+            <a href="{% url 'home' %}" class="logo">
+                <span class="logo-icon">Q</span>
+                <span>Quiz<span class="logo-highlight">Hub</span></span>
+            </a>
+
+            <nav class="nav-links">
+                <a href="#home" class="active">Home</a>
+                <a href="#subjects">Subjects</a>
+                <a href="#about">About</a>
+
+                {% if request.session.student_id %}
+                    <a href="{% url 'student_profile' %}">Student Profile</a>
+                    <a href="{% url 'student_logout' %}">Logout</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Login</a>
+                    <a href="{% url 'signup' %}">Sign Up</a>
+                {% endif %}
+            </nav>
+
+            <a href="#subjects" class="nav-button">Explore Quizzes</a>
+
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main>
+
+        <!-- HERO SECTION -->
+        <section class="hero" id="home">
+
+            <div class="hero-content">
+
+                <div class="hero-tag">
+                    <span class="tag-dot"></span>
+                    YOUR SMART LEARNING PARTNER
+                </div>
+
+                <h1>
+                    Learn More.<br>
+                    Practice Better.<br>
+                    <span>Achieve Your Goals.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Improve your computer science knowledge with interactive quizzes.
+                    Practice important concepts, test your skills, and track your progress.
+                </p>
+
+                <div class="hero-actions">
+
+                    <a href="#subjects" class="primary-button">
+                        Start Learning <span>→</span>
+                    </a>
+
+                    <a href="#about" class="secondary-button">
+                        Discover QuizHub
+                    </a>
+
+                </div>
+
+                <div class="hero-stats">
+
+                    <div>
+                        <h3>{{ subjects|length }}+</h3>
+                        <p>Study Subjects</p>
+                    </div>
+
+                    <div class="stat-divider"></div>
+
+                    <div>
+                        <h3>35+</h3>
+                        <p>Practice Questions</p>
+                    </div>
+
+                    <div class="stat-divider"></div>
+
+                    <div>
+                        <h3>100%</h3>
+                        <p>Learning Focused</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- QUIZ PREVIEW -->
+            <div class="hero-visual">
+
+                <div class="visual-glow"></div>
+
+                <div class="quiz-preview">
+
+                    <div class="preview-header">
+
+                        <div>
+                            <span class="preview-label">QUIZ PREVIEW</span>
+                            <h3>Test Your Knowledge</h3>
+                        </div>
+
+                        <span class="preview-icon">✦</span>
+
+                    </div>
+
+                    <div class="preview-progress">
+
+                        <div class="progress-info">
+                            <span>Question 1 of 5</span>
+                            <span>20%</span>
+                        </div>
+
+                        <div class="progress-track">
+                            <div class="progress-fill"></div>
+                        </div>
+
+                    </div>
+
+                    <h4>Which language is mainly used for web page structure?</h4>
+
+                    <div class="preview-option selected">
+                        <span>A</span> HTML
+                        <span class="option-check">✓</span>
+                    </div>
+
+                    <div class="preview-option">
+                        <span>B</span> Python
+                    </div>
+
+                    <div class="preview-option">
+                        <span>C</span> C++
+                    </div>
+
+                    <div class="preview-option">
+                        <span>D</span> Java
+                    </div>
+
+                    <div class="preview-footer">
+                        <span>✦ Learn something new every day</span>
+                    </div>
+
+                </div>
+
+                <div class="floating-card floating-top">
+
+                    <span class="floating-icon">🏆</span>
+
+                    <div>
+                        <strong>Keep improving!</strong>
+                        <small>Every question counts</small>
+                    </div>
+
+                </div>
+
+                <div class="floating-card floating-bottom">
+
+                    <span class="floating-icon">📚</span>
+
+                    <div>
+                        <strong>Study smarter</strong>
+                        <small>One quiz at a time</small>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- DYNAMIC SUBJECTS SECTION -->
+        <section class="subjects-section" id="subjects">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="section-tag">EXPLORE AND PRACTICE</span>
+
+                    <h2>Choose Your Subject</h2>
+
+                    <p>
+                        Select a semester and challenge yourself with an interactive quiz.
+                    </p>
+                </div>
+
+                <span class="subject-count">
+                    {{ subjects|length }} SUBJECTS
+                </span>
+
+            </div>
+
+            <!-- GROUP SUBJECTS BY SEMESTER -->
+            {% regroup subjects by semester as semester_groups %}
+
+            {% for group in semester_groups %}
+
+            <div class="semester-section">
+
+                <div class="semester-heading">
+
+                    <h2>Semester {{ group.grouper }}</h2>
+
+                    <span>
+                        {{ group.list|length }} Subjects
+                    </span>
+
+                </div>
+
+                <div class="subject-grid">
+
+                    {% for subject in group.list %}
+
+                    <!-- SUBJECT CARD -->
+                    <a href="{% url 'quiz_page' %}?category={{ subject.name|urlencode }}"
+                       class="subject-card">
+
+                        <div class="subject-icon icon-blue">📚</div>
+
+                        <span class="card-arrow">↗</span>
+
+                        <h3>{{ subject.name }}</h3>
+
+                        <p>
+                            Practice important concepts and test your knowledge
+                            of {{ subject.name }}.
+                        </p>
+
+                        <div class="card-bottom">
+
+                            <span>Start Quiz</span>
+
+                            <span>→</span>
+
+                        </div>
+
+                    </a>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <p>No subjects are available yet.</p>
+
+            {% endfor %}
+
+        </section>
+
+        <!-- ABOUT SECTION -->
+        <section class="about-section" id="about">
+
+            <div class="about-content">
+
+                <span class="section-tag">ABOUT QUIZHUB</span>
+
+                <h2>
+                    Your knowledge.<br>
+                    <span>Your next achievement.</span>
+                </h2>
+
+                <p>
+                    QuizHub makes learning more engaging through simple,
+                    interactive quizzes. Choose a subject, answer questions,
+                    review your results, and celebrate your progress.
+                </p>
+
+                <a href="#subjects" class="primary-button">
+                    Explore Subjects <span>→</span>
+                </a>
+
+            </div>
+
+            <div class="about-features">
+
+                <div class="feature-item">
+
+                    <span>🎯</span>
+
+                    <div>
+                        <h3>Focused Practice</h3>
+                        <p>Practice one subject at a time.</p>
+                    </div>
+
+                </div>
+
+                <div class="feature-item">
+
+                    <span>📊</span>
+
+                    <div>
+                        <h3>Track Your Results</h3>
+                        <p>See your score and performance.</p>
+                    </div>
+
+                </div>
+
+                <div class="feature-item">
+
+                    <span>🏅</span>
+
+                    <div>
+                        <h3>Celebrate Achievement</h3>
+                        <p>Earn a certificate after completing a quiz.</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <a href="{% url 'home' %}" class="logo footer-logo">
+
+            <span class="logo-icon">Q</span>
+
+            <span>Quiz<span class="logo-highlight">Hub</span></span>
+
+        </a>
+
+        <p>Learn. Practice. Achieve.</p>
+
+        <span>© 2026 QuizHub. All rights reserved.</span>
+
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,107 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile | QuizHub</title>
+    <link rel="stylesheet" href="{% static 'css/student-profile.css' %}">
+</head>
+<body>
+
+   <header class="profile-header">
+    <h1>QuizHub</h1>
+
+    <div class="header-links">
+        <a href="/">Home</a>
+        <a href="{% url 'student_logout' %}" class="logout-btn">
+            Logout
+        </a>
+    </div>
+</header>
+
+    <main class="profile-container">
+
+        <section class="profile-card">
+            <h2>Student Profile</h2>
+
+            <div class="profile-details">
+                <p><strong>Full Name:</strong> {{ student.name }}</p>
+                <p><strong>Student ID:</strong> {{ student.student_id }}</p>
+                <p><strong>Email:</strong> {{ student.email }}</p>
+                <p><strong>Registration Date:</strong> {{ student.registered_at|date:"d M Y" }}</p>
+            </div>
+        </section>
+
+        <section class="profile-card">
+            <h2>Quiz Statistics</h2>
+
+            <div class="statistics">
+                <div class="stat-box">
+                    <h3>{{ results|length }}</h3>
+                    <p>Completed Quizzes</p>
+                </div>
+
+                <div class="stat-box">
+                    <h3>{{ certificates|length }}</h3>
+                    <p>Certificates Earned</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="profile-card">
+            <h2>Quiz History</h2>
+
+            {% if results %}
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Score</th>
+                                <th>Percentage</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for result in results %}
+                            <tr>
+                                <td>{{ result.subject }}</td>
+                                <td>{{ result.score }}/{{ result.total_questions }}</td>
+                                <td>{{ result.percentage }}%</td>
+                                <td>{{ result.completed_at|date:"d M Y" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty-message">No quizzes completed yet.</p>
+            {% endif %}
+        </section>
+
+        <section class="profile-card">
+            <h2>My Certificates</h2>
+
+            {% if certificates %}
+                <div class="certificate-list">
+                    {% for certificate in certificates %}
+                    <div class="certificate-item">
+                        <h3>{{ certificate.subject }}</h3>
+                        <p>Certificate ID: {{ certificate.certificate_id }}</p>
+                        <p>Score: {{ certificate.score }}/{{ certificate.total_questions }}</p>
+                        <p>Percentage: {{ certificate.percentage }}%</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-message">No certificates earned yet.</p>
+            {% endif %}
+        </section>
+
+    </main>
+
+</body>
+</html>
