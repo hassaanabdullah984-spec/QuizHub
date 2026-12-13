@@ -65,6 +65,8 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+# Store student login sessions in signed cookies
+SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
 
 # =========================================
 # URL CONFIGURATION
