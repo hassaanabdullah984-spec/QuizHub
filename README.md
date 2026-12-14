@@ -1,184 +1,178 @@
-\# QuizHub
+QuizHub – Online Quiz Management System
 
 
 
-QuizHub is a web-based online quiz application developed using Django, Python, HTML, CSS, JavaScript, and MongoDB.
+QuizHub is a web-based online quiz application developed using Django, Python, and MongoDB.
 
 
 
-\## Features
+Technologies Used
 
 
 
-\- Student Registration and Login
+Python
 
-\- Subject Selection
 
-\- Online Quizzes
 
-\- Automatic Quiz Evaluation
+Django
 
-\- Result Management
 
-\- Student Result History
 
-\- Certificate Generation
+MongoDB
 
-\- Responsive User Interface
 
 
+PyMongo
 
-\## Technologies Used
 
 
+HTML
 
-\- Python
 
-\- Django
 
-\- MongoDB
+CSS
 
-\- PyMongo
 
-\- HTML5
 
-\- CSS3
+JavaScript
 
-\- JavaScript
 
-\- Gunicorn
 
-\- WhiteNoise
+Features
 
 
 
-\## Project Structure
+Student registration and login
 
 
 
-```text
+Subject selection
 
-QuizHub/
 
-├── config/
 
-├── quizzes/
+Online quizzes
 
-├── static/
 
-├── templates/
 
-├── manage.py
+Automatic quiz evaluation
 
-├── requirements.txt
 
-├── README.md
 
-└── .gitignore
+Result management
 
-```
 
 
+Student result history
 
-\## Installation
 
 
+Certificate generation
 
-1\. Clone the repository:
 
 
+Responsive user interface
 
-```bash
 
-git clone https://github.com/hassaanabdullah984-spec/QuizHub.git
 
-```
+MongoDB database integration
 
 
 
-2\. Open the project folder:
+Project Structure
 
 
 
-```bash
+config/ – Django project configuration
 
-cd QuizHub
 
-```
 
+quizzes/ – Main application
 
 
-3\. Create a virtual environment:
 
+templates/ – HTML templates
 
 
-```bash
 
-python -m venv venv
+static/ – CSS and JavaScript files
 
-```
 
 
+manage.py – Django management utility
 
-4\. Activate the environment:
 
 
+requirements.txt – Required Python packages
 
-```bash
 
-venv\\Scripts\\activate
 
-```
+Local Setup
 
 
 
-5\. Install dependencies:
+Clone the repository.
 
 
 
-```bash
+Create and activate a Python virtual environment.
 
-pip install -r requirements.txt
 
-```
 
+Install the required packages.
 
 
-6\. Configure your environment variables in a `.env` file.
 
+Configure your .env file.
 
 
-7\. Run migrations:
 
+Configure MongoDB connection.
 
 
-```bash
+
+Run Django migrations.
+
+
+
+Start the development server.
+
+
+
+Environment Variables
+
+
+
+Create a .env file containing:
+
+
+
+DJANGO\_SECRET\_KEY=your-secret-key
+
+DEBUG=True
+
+MONGODB\_URI=mongodb://localhost:27017/
+
+DB\_NAME=QuizHubDB
+
+
+
+Run the Project
+
+
 
 python manage.py migrate
 
-```
-
-
-
-8\. Start the development server:
-
-
-
-```bash
-
 python manage.py runserver
 
-```
+
+
+Open http://127.0.0.1:8000/ in your browser.
 
 
 
-9\. Open http://127.0.0.1:8000/ in your browser.
+Developer
 
 
 
-\## Environment Variables
-
-
-
-Configure these variables
+Hassaan Abdullah
 
