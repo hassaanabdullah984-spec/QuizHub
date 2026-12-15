@@ -62,24 +62,24 @@ def seed_subjects():
     inserted = 0
 
     for subject in subjects:
-        result = subjects_collection.update_one(
-            {
-                "name": subject["name"],
-                "semester": subject["semester"]
-            },
-            {
-                "$setOnInsert": {
-                    **subject,
-                    "active": True
-                }
-            },
-            upsert=True
+        document_id = f"semester_{subject['semester']}_{subject['name']}"
+
+        document_id = (
+            document_id.lower()
+            .replace(" ", "_")
+            .replace("/", "_")
         )
 
-        if result.upserted_id:
+        document_ref = subjects_collection.document(document_id)
+
+        if not document_ref.get().exists:
+            document_ref.set({
+                **subject,
+                "active": True
+            })
             inserted += 1
 
-    print("Subject setup completed!")
+    print("Firebase subject setup completed!")
     print("Total subjects:", len(subjects))
     print("New subjects added:", inserted)
 

@@ -25,7 +25,7 @@ SECRET_KEY = os.getenv(
     "django-insecure-quizhub-development-key-change-before-production"
 )
 
-DEBUG = os.getenv("DEBUG", "False") == "True"
+DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
 ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
 
@@ -65,8 +65,10 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+
 # Store student login sessions in signed cookies
 SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
+
 
 # =========================================
 # URL CONFIGURATION
@@ -100,7 +102,7 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 # =========================================
 # DATABASE
-# Django authentication and sessions
+# Django authentication
 # =========================================
 
 DATABASES = {
@@ -112,18 +114,10 @@ DATABASES = {
 
 
 # =========================================
-# MONGODB ATLAS CONFIGURATION
+# FIREBASE CONFIGURATION
 # =========================================
 
-MONGODB_URI = os.getenv(
-    "MONGODB_URI",
-    "mongodb://localhost:27017/"
-)
-
-MONGODB_DB_NAME = os.getenv(
-    "DB_NAME",
-    "QuizHubDB"
-)
+FIREBASE_KEY_PATH = BASE_DIR / "firebase-key.json"
 
 
 # =========================================
@@ -171,14 +165,28 @@ STATICFILES_DIRS = [
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-STORAGES = {
-    "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
-    },
-    "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
-    },
-}
+
+# Local development: normal static storage
+# Production: compressed manifest storage
+
+if DEBUG:
+    STORAGES = {
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }
+else:
+    STORAGES = {
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        },
+    }
 
 
 # =========================================

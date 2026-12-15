@@ -1,5 +1,17 @@
 
 from quizzes.db import questions_collection
+import hashlib
+
+
+def save_questions(subject, questions):
+    for question_data in questions:
+        unique_text = f"{subject}::{question_data['question']}"
+
+        document_id = hashlib.sha256(
+            unique_text.encode("utf-8")
+        ).hexdigest()
+
+        questions_collection.document(document_id).set(question_data)
 
 question_bank = {
     "Programming Fundamentals": [
@@ -50,6 +62,7 @@ for subject, entries in question_bank.items():
 
     for question, options, answer_index, explanation in entries:
 
+
         questions.append({
             "subject": subject,
             "question": question,
@@ -58,10 +71,10 @@ for subject, entries in question_bank.items():
             "explanation": explanation
         })
 
-    questions_collection.delete_many({"subject": subject})
+    
 
     if questions:
-        questions_collection.insert_many(questions)
+        save_questions(subject, questions)
 
     print(f"{subject}: {len(questions)} questions added")
 
@@ -129,9 +142,9 @@ for subject, entries in semester_2.items():
             "explanation": explanation
         })
 
-    questions_collection.delete_many({"subject": subject})
+    
 
-    questions_collection.insert_many(questions)
+    save_questions(subject, questions)
 
     print(f"{subject}: {len(questions)} questions added")
 
@@ -199,8 +212,8 @@ for subject, entries in semester_3.items():
             "explanation": explanation
         })
 
-    questions_collection.delete_many({"subject": subject})
-    questions_collection.insert_many(questions)
+    
+    save_questions(subject, questions)
 
     print(f"{subject}: {len(questions)} questions added")
 
@@ -268,8 +281,8 @@ for subject, entries in semester_4.items():
             "explanation": explanation
         })
 
-    questions_collection.delete_many({"subject": subject})
-    questions_collection.insert_many(questions)
+    
+    save_questions(subject, questions)
 
     print(f"{subject}: {len(questions)} questions added")
 
@@ -337,8 +350,8 @@ for subject, entries in semester_5.items():
             "explanation": explanation
         })
 
-    questions_collection.delete_many({"subject": subject})
-    questions_collection.insert_many(questions)
+    
+    save_questions(subject, questions)
 
     print(f"{subject}: {len(questions)} questions added")
 
@@ -392,7 +405,7 @@ semester_6 = {
 }
 
 for subject, question_list in semester_6.items():
-    questions_collection.delete_many({"subject": subject})
+    
 
     questions = []
 
@@ -405,7 +418,7 @@ for subject, question_list in semester_6.items():
             "explanation": explanation
         })
 
-    questions_collection.insert_many(questions)
+    save_questions(subject, questions)
 
     print(f"{subject}: {len(questions)} questions added")
 
@@ -450,7 +463,7 @@ semester_7 = {
 }
 
 for subject, question_list in semester_7.items():
-    questions_collection.delete_many({"subject": subject})
+    
 
     questions = []
 
@@ -463,7 +476,7 @@ for subject, question_list in semester_7.items():
             "explanation": explanation
         })
 
-    questions_collection.insert_many(questions)
+    save_questions(subject, questions)
 
     print(f"{subject}: {len(questions)} questions added")
 
@@ -500,7 +513,7 @@ semester_8 = {
 }
 
 for subject, question_list in semester_8.items():
-    questions_collection.delete_many({"subject": subject})
+    
 
     questions = []
 
@@ -513,7 +526,7 @@ for subject, question_list in semester_8.items():
             "explanation": explanation
         })
 
-    questions_collection.insert_many(questions)
+    save_questions(subject, questions)
 
     print(f"{subject}: {len(questions)} questions added")
 

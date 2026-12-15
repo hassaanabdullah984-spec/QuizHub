@@ -23,15 +23,55 @@ from .db import (
 
 
 # =========================================
+# FIRESTORE HELPER FUNCTIONS
+# =========================================
+
+def find_one(collection, filters):
+    for document in collection.stream():
+        record = document.to_dict() or {}
+
+        if all(record.get(key) == value for key, value in filters.items()):
+            return document.id, record
+
+    return None, None
+
+
+def get_records(collection, filters=None, sort_field=None, descending=False):
+    records = []
+
+    for document in collection.stream():
+        record = document.to_dict() or {}
+        record["_document_id"] = document.id
+
+        if filters and not all(
+            record.get(key) == value
+            for key, value in filters.items()
+        ):
+            continue
+
+        records.append(record)
+
+    if sort_field:
+        records.sort(
+            key=lambda item: str(item.get(sort_field, "")),
+            reverse=descending
+        )
+
+    for record in records:
+        record.pop("_document_id", None)
+
+    return records
+
+
+# =========================================
 # HOMEPAGE
 # =========================================
 
 def home(request):
-    subjects = list(
-        subjects_collection.find(
-            {"active": True},
-            {"_id": 0}
-        ).sort("semester", 1)
+    subjects = get_records(
+        subjects_collection,
+        filters={"active": True},
+        sort_field="semester"
     )
 
     return render(request, "index.html", {
@@ -93,9 +133,10 @@ def login_student(request):
                 "message": "Student ID and password are required."
             }, status=400)
 
-        student = students_collection.find_one({
-            "student_id": student_id
-        })
+        _, student = find_one(
+            students_collection,
+            {"student_id": student_id}
+        )
 
         if not student:
             return JsonResponse({
@@ -105,10 +146,7 @@ def login_student(request):
 
         password_hash = student.get("password")
 
-        if (
-            not password_hash
-            or not check_password(password, password_hash)
-        ):
+        if not password_hash or not check_password(password, password_hash):
             return JsonResponse({
                 "success": False,
                 "message": "Invalid Student ID or password."
@@ -145,7 +183,6 @@ def signup_student(request):
         password = str(data.get("password", ""))
         confirm_password = str(data.get("confirm_password", ""))
 
-        # Name validation
         if (
             len(name) < 3
             or len(name) > 60
@@ -161,7 +198,6 @@ def signup_student(request):
                 "message": "Enter a valid name."
             }, status=400)
 
-        # Student ID validation
         if not re.fullmatch(r"[A-Za-z0-9_-]{3,20}", student_id):
             return JsonResponse({
                 "success": False,
@@ -169,7 +205,6 @@ def signup_student(request):
                 "message": "Student ID must contain 3–20 valid characters."
             }, status=400)
 
-        # Email validation
         try:
             validate_email(email)
         except ValidationError:
@@ -179,7 +214,6 @@ def signup_student(request):
                 "message": "Enter a valid email address."
             }, status=400)
 
-        # Password validation
         if len(password) < 8:
             return JsonResponse({
                 "success": False,
@@ -194,27 +228,30 @@ def signup_student(request):
                 "message": "Passwords do not match."
             }, status=400)
 
-        # Duplicate Student ID
-        if students_collection.find_one({
-            "student_id": student_id
-        }):
+        _, existing_student = find_one(
+            students_collection,
+            {"student_id": student_id}
+        )
+
+        if existing_student:
             return JsonResponse({
                 "success": False,
                 "field": "student_id",
                 "message": "This Student ID is already registered. Please login or set your password."
             }, status=400)
 
-        # Duplicate email
-        if students_collection.find_one({
-            "email": email
-        }):
+        _, existing_email = find_one(
+            students_collection,
+            {"email": email}
+        )
+
+        if existing_email:
             return JsonResponse({
                 "success": False,
                 "field": "email",
                 "message": "This email address is already registered."
             }, status=400)
 
-        # Save new student
         student = {
             "name": name,
             "student_id": student_id,
@@ -223,9 +260,8 @@ def signup_student(request):
             "registered_at": datetime.now(timezone.utc)
         }
 
-        students_collection.insert_one(student)
+        students_collection.document(student_id).set(student)
 
-        # Create student session
         request.session.flush()
         request.session["student_id"] = student_id
 
@@ -285,11 +321,13 @@ def activate_existing_student(request):
                 "message": "Passwords do not match."
             }, status=400)
 
-        # Find existing student
-        student = students_collection.find_one({
-            "student_id": student_id,
-            "email": email
-        })
+        document_id, student = find_one(
+            students_collection,
+            {
+                "student_id": student_id,
+                "email": email
+            }
+        )
 
         if not student:
             return JsonResponse({
@@ -297,22 +335,15 @@ def activate_existing_student(request):
                 "message": "Student ID or registered email is incorrect."
             }, status=404)
 
-        # Prevent password replacement
         if student.get("password"):
             return JsonResponse({
                 "success": False,
                 "message": "A password is already set. Please login."
             }, status=400)
 
-        # Store secure password hash
-        students_collection.update_one(
-            {"_id": student["_id"]},
-            {
-                "$set": {
-                    "password": make_password(password)
-                }
-            }
-        )
+        students_collection.document(document_id).update({
+            "password": make_password(password)
+        })
 
         request.session.flush()
         request.session["student_id"] = student_id
@@ -336,18 +367,14 @@ def activate_existing_student(request):
 
 @ensure_csrf_cookie
 def quiz_page(request):
-
-    # Login required
     if not request.session.get("student_id"):
         return redirect("login")
 
     category = request.GET.get("category", "").strip()
 
-    questions = list(
-        questions_collection.find(
-            {"subject": category},
-            {"_id": 0}
-        )
+    questions = get_records(
+        questions_collection,
+        filters={"subject": category}
     )
 
     return render(request, "quiz-page.html", {
@@ -373,9 +400,9 @@ def save_quiz_result(request):
                 "message": "Please login before generating your certificate."
             }, status=401)
 
-        student = students_collection.find_one(
-            {"student_id": student_id},
-            {"_id": 0, "password": 0}
+        _, student = find_one(
+            students_collection,
+            {"student_id": student_id}
         )
 
         if not student:
@@ -403,19 +430,14 @@ def save_quiz_result(request):
                 "message": "Invalid quiz score."
             }, status=400)
 
-        percentage = round(
-            (score / total_questions) * 100,
-            2
-        )
+        percentage = round((score / total_questions) * 100, 2)
 
         completed_at = datetime.now(timezone.utc)
 
         certificate_id = "QH-" + uuid.uuid4().hex[:12].upper()
 
-        # Fetch student's name
         student_name = student["name"]
 
-        # Save result in MongoDB
         result = {
             "student_name": student_name,
             "student_id": student_id,
@@ -427,9 +449,9 @@ def save_quiz_result(request):
             "certificate_id": certificate_id
         }
 
-        result_insert = results_collection.insert_one(result)
+        result_ref = results_collection.document()
+        result_ref.set(result)
 
-        # Save certificate in MongoDB
         certificate = {
             "certificate_id": certificate_id,
             "student_name": student_name,
@@ -441,19 +463,15 @@ def save_quiz_result(request):
             "issued_at": completed_at
         }
 
-        certificates_collection.insert_one(certificate)
+        certificates_collection.document(certificate_id).set(certificate)
 
-        # Return ONLY student name for certificate
         return JsonResponse({
             "success": True,
             "message": "Quiz result and certificate saved successfully!",
-
-            "result_id": str(result_insert.inserted_id),
-
+            "result_id": result_ref.id,
             "student": {
                 "name": student_name
             },
-
             "certificate": {
                 "certificate_id": certificate_id,
                 "subject": subject,
@@ -476,33 +494,35 @@ def save_quiz_result(request):
 # =========================================
 
 def student_profile(request):
-
     student_id = request.session.get("student_id")
 
     if not student_id:
         return redirect("login")
 
-    student = students_collection.find_one(
-        {"student_id": student_id},
-        {"_id": 0, "password": 0}
+    _, student = find_one(
+        students_collection,
+        {"student_id": student_id}
     )
 
     if not student:
         request.session.flush()
         return redirect("login")
 
-    results = list(
-        results_collection.find(
-            {"student_id": student_id},
-            {"_id": 0}
-        ).sort("completed_at", -1)
+    student.pop("password", None)
+    student.pop("_document_id", None)
+
+    results = get_records(
+        results_collection,
+        filters={"student_id": student_id},
+        sort_field="completed_at",
+        descending=True
     )
 
-    certificates = list(
-        certificates_collection.find(
-            {"student_id": student_id},
-            {"_id": 0}
-        ).sort("issued_at", -1)
+    certificates = get_records(
+        certificates_collection,
+        filters={"student_id": student_id},
+        sort_field="issued_at",
+        descending=True
     )
 
     response = render(request, "student-profile.html", {
